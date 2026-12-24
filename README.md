@@ -4,7 +4,7 @@
   <p>
     <img src="https://img.shields.io/badge/STATUS-UNOFFICIAL-orange?style=for-the-badge" alt="Unofficial">
     <img src="https://img.shields.io/badge/API-portal.nupp.edu.ua-0057b7?style=for-the-badge" alt="Base URL">
-    <img src="https://img.shields.io/badge/VERIFIED-2026--12--24-ffd700?style=for-the-badge" alt="Verified">
+    <img src="https://img.shields.io/badge/VERIFIED-2026--12--25-ffd700?style=for-the-badge" alt="Verified">
   </p>
 
   <p>
@@ -14,14 +14,17 @@
   </p>
 </div>
 
-> **Це НЕОФІЦІЙНА документація.** Проєкт не афілійований з НУПП імені Юрія Кондратюка та створений виключно з навчально-дослідницькою метою. Усі токени, паролі та персональні дані у прикладах знеособлені.
+> [!WARNING]
+> **Це НЕОФІЦІЙНА документація.** Проєкт не афілійований з НУПП імені Юрія Кондратюка та створений виключно з навчально-дослідницькою метою. Усі токени, паролі, персональні та фінансові дані у прикладах знеособлені.
+
+---
 
 ## Зміст
 
 - [Загальне](#загальне)
-- [Методи](#методи): [Вхід](#вхід) · [Профіль](#профіль) · [Фото профілю](#фото-профілю) · [Розклад студента](#розклад-студента) · [Список семестрів](#список-семестрів) · [Загальна успішність](#загальна-успішність) · [Сесія за семестр](#сесія-за-семестр)
-- [Типи даних](#типи-даних): [LoginResponse](#loginresponse) · [UserInfo](#userinfo) · [Account](#account) · [AdditionalData](#additionaldata) · [ScheduleDay](#scheduleday) · [Lesson](#lesson) · [LessonPeriod](#lessonperiod) · [Semester](#semester) · [OverallPerformance](#overallperformance) · [OverallMark](#overallmark) · [Statistics](#statistics) · [SemesterStatistics](#semesterstatistics) · [SessionMark](#sessionmark)
-- [Коди](#коди) · [Нюанси](#нюанси) · [Швидкий старт](#швидкий-старт) · [TODO](#todo)
+- [Методи](#методи): [Вхід](#вхід) · [Профіль](#профіль) · [Фото профілю](#фото-профілю) · [Фінанси](#фінанси) · [Розклад студента](#розклад-студента) · [Список семестрів](#список-семестрів) · [Індивідуальний план](#індивідуальний-план) · [Загальна успішність](#загальна-успішність) · [Сесія за семестр](#сесія-за-семестр) · [Пошук викладачів](#пошук-викладачів) · [Фото викладача](#фото-викладача)
+- [Типи даних](#типи-даних): [LoginResponse](#loginresponse) · [UserInfo](#userinfo) · [Account](#account) · [AdditionalData](#additionaldata) · [FinanceInfo](#financeinfo) · [ScheduleDay](#scheduleday) · [Lesson](#lesson) · [LessonPeriod](#lessonperiod) · [Semester](#semester) · [PlanDiscipline](#plandiscipline) · [TeacherModel](#teachermodel) · [OverallPerformance](#overallperformance) · [OverallMark](#overallmark) · [Statistics](#statistics) · [SemesterStatistics](#semesterstatistics) · [SessionMark](#sessionmark) · [TeacherSearchResult](#teachersearchresult)
+- [Коди](#коди) · [Нюанси](#нюанси) · [TODO](#todo)
 
 ---
 
@@ -30,10 +33,10 @@
 | Параметр | Значення |
 | :--- | :--- |
 | Base URL | `https://api.portal.nupp.edu.ua` |
-| Формат | JSON (`application/json; charset=UTF-8`), фото — `image/png` |
+| Формат | JSON (`application/json; charset=UTF-8`), фото профілю — `image/png` |
 | Авторизація | `Authorization: Bearer <ACCESS_TOKEN>` (крім `/login`) |
 | Заголовки | `Accept-Language: uk`, `Content-Type: application/json`, `Accept-Encoding: gzip` |
-| User-Agent | `Dart/3.10 (dart:io)` |
+| User-Agent | `Dart/3.10 (dart:io)` – `Dart/3.12 (dart:io)` (залежно від версії додатка) |
 | Бекенд | `Apache/2.4.72 (Debian)`, `X-Powered-By: ASU MKR` (на частині маршрутів) |
 | Cookies | Відповіді ставлять `_csrf` (`HttpOnly; SameSite=Lax`), але Bearer-запити працюють без нього |
 
@@ -45,11 +48,15 @@
 | :---: | :--- | :---: | :--- |
 | `POST` | [`/login`](#вхід) | Ні | Отримати `access_token` |
 | `GET` | [`/additional/user/info`](#профіль) | Так | Дані користувача та навчальних профілів |
-| `GET` | [`/additional/user/photo`](#фото-профілю) | Так | Аватар у форматі `PNG` |
+| `GET` | [`/additional/user/photo`](#фото-профілю) | Так | Аватар студента (`PNG`) |
+| `GET` | [`/additional/user/finance`](#фінанси) | Так | Контракт, вартість семестру, борг і остання оплата |
 | `POST` | [`/time-table/student`](#розклад-студента) | Так | Розклад пар за період |
 | `GET` | [`/student/semester-list`](#список-семестрів) | Так | Список семестрів |
+| `POST` | [`/additional/plan/individual`](#індивідуальний-план) | Так | Індивідуальний навчальний план за семестр |
 | `POST` | [`/additional/exam/overall-performance`](#загальна-успішність) | Так | Усі оцінки та статистика |
 | `POST` | [`/additional/exam/session`](#сесія-за-семестр) | Так | Відомість за конкретний семестр |
+| `POST` | [`/other/search-teachers`](#пошук-викладачів) | Так | Пошук викладачів за ПІБ |
+| `GET` | [`/additional/teacher-photo/{teacherId}`](#фото-викладача) | Так | Фото викладача (відповідь не підтверджена) |
 
 ### Вхід
 
@@ -143,6 +150,33 @@ GET /additional/user/photo
 Повертає бінарний `image/png` (`Cache-Control: private, max-age=604800`, `Vary: Authorization`, `Transfer-Encoding: chunked`). Додаток не передає `Accept-Language` та `Content-Type`.
 
 **Повертає:** `Binary (image/png)`
+
+### Фінанси
+
+```http
+GET /additional/user/finance
+```
+
+Повертає дані про контракт, вартість семестру, заборгованість та останній платіж. Параметрів немає.
+
+**Повертає:** [`FinanceInfo`](#financeinfo)
+
+<details><summary>Приклад <code>200 OK</code></summary>
+
+```json
+{
+  "contractNumber": "00.000-00",
+  "date": "24.12.2026",
+  "facultyName": "ННІІТтР",
+  "semesterCost": 15000,
+  "debt": 0.0,
+  "semesterDebt": 0,
+  "paymentType": "Семестрова",
+  "lastPaymentAmount": 15000,
+  "lastPaymentDate": "01.09.2026"
+}
+```
+</details>
 
 ### Розклад студента
 
@@ -262,6 +296,78 @@ GET /student/semester-list
 ```
 </details>
 
+### Індивідуальний план
+
+```http
+POST /additional/plan/individual
+```
+
+Повертає дисципліни індивідуального навчального плану за обраний семестр.
+
+| Параметр | Тип | Обов'язковий | Опис |
+| :--- | :--- | :---: | :--- |
+| `year` | `Integer` | Так | Рік початку навчального року (`Semester.year`) |
+| `semester` | `Integer` | Так | Півріччя (`Semester.semester`: `0` — осінь, `1` — весна) |
+| `semesterId` | `Integer` | Так | Внутрішній ID семестру (`Semester.id`) |
+
+**Повертає:** `Array of` [`PlanDiscipline`](#plandiscipline)
+
+<details><summary>Приклад <code>200 OK</code></summary>
+
+```json
+[
+  {
+    "uo1": 80001,
+    "uo28": 0,
+    "disciplineName": "Web-дизайн та Web-програмування",
+    "departmentName": "20 ЕПтаМ",
+    "departmentFullName": "Кафедра економіки, підприємництва та маркетингу",
+    "ucx5": 3,
+    "annotations": [],
+    "group": null,
+    "hours": 120,
+    "credit": 4,
+    "type1": 20,
+    "type2": 20,
+    "type3": null,
+    "type4": null,
+    "control": [
+      "Диф.залік"
+    ]
+  },
+  {
+    "uo1": 70001,
+    "uo28": 0,
+    "disciplineName": "Комп'ютерна логіка",
+    "departmentName": "40 КтаІТіС",
+    "departmentFullName": "Кафедра комп’ютерних та інформаційних технологій і систем",
+    "ucx5": 0,
+    "annotations": [],
+    "group": null,
+    "hours": 90,
+    "credit": 3,
+    "type1": 20,
+    "type2": null,
+    "type3": null,
+    "type4": 16,
+    "control": [
+      "Курсова робота",
+      "Екзамен"
+    ],
+    "teachers": [
+      "Петренко Петро Петрович"
+    ],
+    "teacher_models": [
+      {
+        "id": 86,
+        "name": "Петренко Петро Петрович"
+      }
+    ]
+  }
+]
+```
+</details>
+
 ### Загальна успішність
 
 ```http
@@ -343,6 +449,56 @@ POST /additional/exam/session
 ```
 </details>
 
+### Пошук викладачів
+
+```http
+POST /other/search-teachers
+```
+
+Шукає викладачів за запитом (підтримується нижній регістр).
+
+| Параметр | Тип | Обов'язковий | Опис |
+| :--- | :--- | :---: | :--- |
+| `name` | `String` | Так | Прізвище або частина імені |
+
+**Повертає:** `Array of` [`TeacherSearchResult`](#teachersearchresult)
+
+<details><summary>Приклад <code>200 OK</code></summary>
+
+```json
+[
+  {
+    "id": 29,
+    "firstName": "Ірина",
+    "secondName": "Іванівна",
+    "lastName": "Петренко",
+    "chairName": "Кафедра економіки, підприємництва та маркетингу"
+  },
+  {
+    "id": 86,
+    "firstName": "Петро",
+    "secondName": "Петрович",
+    "lastName": "Петренко",
+    "chairName": "Кафедра комп’ютерних та інформаційних технологій і систем"
+  }
+]
+```
+</details>
+
+### Фото викладача
+
+```http
+GET /additional/teacher-photo/{teacherId}
+```
+
+Завантажує фото викладача за його ID. Заголовки та тіло відповіді ще не перевірені (імовірно бінарне зображення за аналогією з `/additional/user/photo`).
+
+| Параметр | Розташування | Тип | Обов'язковий | Опис |
+| :--- | :--- | :--- | :---: | :--- |
+| `teacherId` | path | `Integer` | Так | ID викладача (`TeacherSearchResult.id`, `TeacherModel.id`, `SessionMark.teacherId` або `LessonPeriod.teacherP1`) |
+
+**Повертає:** *не підтверджено (імовірно бінарне зображення)*
+
 ---
 
 ## Типи даних
@@ -385,7 +541,7 @@ POST /additional/exam/session
 | :--- | :--- | :--- |
 | `blockedByDekanat` | `Boolean` | Блокування деканатом |
 | `facultyId` | `Integer` | ID факультету / інституту |
-| `facultyName` | `String` | Коротка назва |
+| `facultyName` | `String` | Коротка назва (`"ННІ ІТР"`) |
 | `facultyFullName` | `String` | Повна назва |
 | `groupId` | `Integer` | ID групи |
 | `groupName` | `String` | Назва групи |
@@ -403,6 +559,20 @@ POST /additional/exam/session
 | `balance` | `Float` | Баланс рахунку |
 | `semesterDebt` | `Float` | Борг за семестр |
 | `balanceDate` | `String` | Дата актуальності (`DD.MM.YYYY`) |
+
+### FinanceInfo
+
+| Поле | Тип | Опис |
+| :--- | :--- | :--- |
+| `contractNumber` | `String` | Номер контракту |
+| `date` | `String` | Дата актуальності (`DD.MM.YYYY`) |
+| `facultyName` | `String` | Скорочена назва інституту (у перевіреній відповіді `"ННІІТтР"`) |
+| `semesterCost` | `Float` | Вартість навчання за семестр |
+| `debt` | `Float` | Загальна заборгованість |
+| `semesterDebt` | `Float` | Заборгованість за семестр |
+| `paymentType` | `String` | Тип оплати (напр., `"Семестрова"`) |
+| `lastPaymentAmount` | `Float` | Сума останнього платежу (числове поле, перевірено за маскою) |
+| `lastPaymentDate` | `String` | Дата останнього платежу (рядкове поле, імовірно `DD.MM.YYYY`) |
 
 ### ScheduleDay
 
@@ -426,7 +596,7 @@ POST /additional/exam/session
 | `rz14` | `Integer` | Початок у хвилинах від `00:00` (`510` = `08:30`) |
 | `rz15` | `Integer` | Кінець у хвилинах від `00:00` (`590` = `09:50`) |
 | `disciplineId` | `Integer` | ID дисципліни (`0` для прихованого слоту) |
-| `educationDisciplineId` | `Integer` | ID навчальної дисципліни |
+| `educationDisciplineId` | `Integer` | ID навчальної дисципліни (`= PlanDiscipline.uo1`) |
 | `disciplineFullName` | `String` | Повна назва |
 | `disciplineShortName` | `String` | Коротка назва або `"Приховано з DD.MM.YYYY"` |
 | `classroom` | `String` | Аудиторія |
@@ -434,13 +604,13 @@ POST /additional/exam/session
 | `timeEnd` | `String` | Кінець (`HH:MM`) |
 | `teachersName` | `String` | Скорочений ПІБ викладача |
 | `teachersNameFull` | `String` | Повний ПІБ викладача |
-| `teacherP1` | `Integer` | ID викладача (`= SessionMark.teacherId`) |
+| `teacherP1` | `Integer` | ID викладача (`= SessionMark.teacherId`, `TeacherModel.id`, `TeacherSearchResult.id`) |
 | `type` | `Integer` | Код типу пари (див. [Коди](#коди)) |
 | `typeStr` | `String` | Назва типу пари |
 | `dateUpdated` | `String` | Час зміни (`YYYY-MM-DD HH:MM:SS`) |
 | `nonstandardTime` | `Boolean` | Нестандартні дзвінки |
 | `groups` | `String` | Група / групи |
-| `chairName` | `String` | Кафедра |
+| `chairName` | `String` | Кафедра (`= PlanDiscipline.departmentName`) |
 | `extraText` | `Boolean` | Наявність додаткового тексту |
 | `lessonYear` | `Integer` | Рік |
 | `semester` | `Integer` | Півріччя (`0` — осіннє) |
@@ -451,11 +621,37 @@ POST /additional/exam/session
 
 | Поле | Тип | Опис |
 | :--- | :--- | :--- |
-| `id` | `Integer` | Внутрішній ID |
+| `id` | `Integer` | Внутрішній ID (передається як `semesterId` у `/additional/plan/individual`) |
 | `year` | `Integer` | Рік початку навчального року |
 | `semester` | `Integer` | Півріччя (`0` — осінь, `1` — весна) |
 | `course` | `Integer` | Курс (`1`–`4`) |
-| `number` | `Integer` | Наскрізний номер (передається в `/additional/exam/session`) |
+| `number` | `Integer` | Наскрізний номер (передається як `semester` у `/additional/exam/session`) |
+
+### PlanDiscipline
+
+| Поле | Тип | Опис |
+| :--- | :--- | :--- |
+| `uo1` | `Integer` | ID навчальної дисципліни (`= LessonPeriod.educationDisciplineId`) |
+| `uo28` | `Integer` | Службовий прапорець (`0` у перевіреній вибірці) |
+| `disciplineName` | `String` | Назва дисципліни |
+| `departmentName` | `String` | Коротка назва кафедри (`= LessonPeriod.chairName`) |
+| `departmentFullName` | `String` | Повна назва кафедри |
+| `ucx5` | `Integer` | Категорія/код (у вибірці `0`, `2`, `3`; призначення не підтверджено) |
+| `annotations` | `Array` | У вибірці порожній масив `[]` |
+| `group` | `null \| String` | У вибірці завжди `null` |
+| `hours` | `Integer` | Загальна кількість годин |
+| `credit` | `Float` | Кількість кредитів ECTS |
+| `type1` `type2` `type3` `type4` | `Integer \| null` | Імовірно розподіл аудиторних годин за видами занять (не підтверджено) |
+| `control` | `Array of String` | Форми контролю (напр., `"Екзамен"`, `"Диф.залік"`, `"РГР"`, `"Курсова робота"`) |
+| `teachers` | `Array of String` | *Опціональне.* Повні ПІБ викладачів |
+| `teacher_models` | `Array of` [`TeacherModel`](#teachermodel) | *Опціональне.* Викладачі з ID |
+
+### TeacherModel
+
+| Поле | Тип | Опис |
+| :--- | :--- | :--- |
+| `id` | `Integer` | ID викладача |
+| `name` | `String` | Повний ПІБ |
 
 ### OverallPerformance
 
@@ -514,6 +710,16 @@ POST /additional/exam/session
 | `teacherId` | `Integer` | ID викладача (`= LessonPeriod.teacherP1`) |
 | `teacherName` | `String` | Повний ПІБ викладача |
 
+### TeacherSearchResult
+
+| Поле | Тип | Опис |
+| :--- | :--- | :--- |
+| `id` | `Integer` | ID викладача (використовується в `/additional/teacher-photo/{teacherId}`) |
+| `firstName` | `String` | Ім'я |
+| `secondName` | `String` | По батькові |
+| `lastName` | `String` | Прізвище |
+| `chairName` | `String` | Повна назва кафедри |
+
 ---
 
 ## Коди
@@ -538,61 +744,26 @@ POST /additional/exam/session
 ## Нюанси
 
 - **`studentId`:** поле `additionalData.studentId` може бути `null`; у `/time-table/student` передається `accounts[].id`.
+- **Різне значення поля `semester`:** `/additional/exam/session` приймає `Semester.number` (наскрізний `1`–`8`), а `/additional/plan/individual` — пару `Semester.semester` (`0`/`1`) + `Semester.id` (`semesterId`) + `Semester.year`.
+- **Єдиний ID викладача:** `LessonPeriod.teacherP1`, `SessionMark.teacherId`, `TeacherModel.id`, `TeacherSearchResult.id` і `{teacherId}` у `/additional/teacher-photo/{teacherId}` — той самий ідентифікатор.
+- **Опціональні поля в плані:** `teachers` і `teacher_models` можуть бути відсутні в елементах `PlanDiscipline` (наприклад, для вибіркових дисциплін без закріпленого викладача).
+- **Різне форматування `facultyName`:** `"ННІ ІТР"` у `/additional/user/info`, але `"ННІІТтР"` у `/additional/user/finance`.
 - **Тип `bal`:** `Integer` у `OverallMark`, але `String` у `SessionMark` — безпечніше читати `bal5`.
-- **Неймінг:** змішані `camelCase` і `snake_case` (`app_key`, `access_token`, `semester_statistics`), а також `specialityId` поруч із `specialtyName` та `ballEcts`.
-- **Дати:** розклад — `YYYY-MM-DD` (і `YYYY-MM-DD HH:MM:SS` для `dateUpdated`), профіль та оцінки — `DD.MM.YYYY`.
+- **Неймінг:** змішані `camelCase` і `snake_case` (`app_key`, `access_token`, `semester_statistics`, `teacher_models`), а також `specialityId` поруч із `specialtyName` та `ballEcts`.
+- **Дати:** розклад — `YYYY-MM-DD` (і `YYYY-MM-DD HH:MM:SS` для `dateUpdated`), профіль, фінанси та оцінки — `DD.MM.YYYY`.
 - **Приховані пари:** фільтрувати за `r1 !== 0 && disciplineId !== 0`.
 - **Статистика:** `statistics.value` — сума `bal100`, а не середній бал.
 - **Порожній `POST`:** `/additional/exam/overall-performance` надсилається без тіла (`Content-Length: 0`).
-- **Різні заголовки відповіді:** `/login`, `/time-table/student` і `/student/semester-list` віддають `X-Powered-By: ASU MKR` та security-заголовки, маршрути `/additional/*` — скорочений набір.
+- **Різні заголовки відповіді:** `/login`, `/time-table/student`, `/student/semester-list` і `/other/search-teachers` віддають `X-Powered-By: ASU MKR` та security-заголовки, маршрути `/additional/*` — скорочений набір.
 
 ---
 
-## Швидкий старт
-
-Node.js 22+ (нативний `fetch`):
-
-```js
-const BASE_URL = 'https://api.portal.nupp.edu.ua';
-
-async function request(path, { method = 'GET', token, body } = {}) {
-  const res = await fetch(`${BASE_URL}${path}`, { method, headers: { 'Accept-Language': 'uk', 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }),
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-
-  if (!res.ok) throw new Error(`HTTP ${res.status} on${path}`);
-  return res.json();
-}
-
-const { access_token: token } = await request('/login', {
-  method: 'POST',
-  body: {
-    username: process.env.NUPP_USERNAME,
-    password: process.env.NUPP_PASSWORD,
-    app_key: process.env.NUPP_APP_KEY,
-  },
-});
-
-const user = await request('/additional/user/info', { token });
-const studentId = (user.accounts.find((a) => a.isSelected) ?? user.accounts[0]).id;
-
-const schedule = await request('/time-table/student', {
-  method: 'POST',
-  token,
-  body: {
-    dateStart: '2026-12-24',
-    dateEnd: '2026-12-31',
-    studentId,
-  },
-});
-```
-
----
-
-## TODO на майбутнє
+## TODO
 
 - [ ] Коди й формат помилок (`401`, `403`, `422`, `500`)
 - [ ] Час життя `access_token`, refresh / `logout`
+- [ ] Точні заголовки та тип відповіді `GET /additional/teacher-photo/{teacherId}`
+- [ ] Підтвердити регістр ключів `TeacherSearchResult` із сирого JSON
+- [ ] Розшифрувати `ucx5`, `type1`–`type4`, `uo28` і непусті `annotations` / `group` у `PlanDiscipline`
 - [ ] Решта кодів `LessonPeriod.type` (лекція, практика, лабораторна) і `type` оцінок
-- [ ] Інші розділи додатка (новини, сповіщення, борги, пошук по групі/викладачу)
+- [ ] Інші розділи додатка (новини, сповіщення, пошук розкладу групи/викладача)
