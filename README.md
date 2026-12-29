@@ -21,8 +21,8 @@
 ## Зміст
 
 - [Загальне](#загальне)
-- [Методи](#методи): [Вхід](#вхід) · [Профіль](#профіль) · [Фото профілю](#фото-профілю) · [Фінанси](#фінанси) · [Розклад студента](#розклад-студента) · [Розклад викладача](#розклад-викладача) · [Список семестрів](#список-семестрів) · [Індивідуальний план](#індивідуальний-план) · [Загальна успішність](#загальна-успішність) · [Сесія за семестр](#сесія-за-семестр) · [Пошук викладачів](#пошук-викладачів) · [Фото викладача](#фото-викладача) · [Сезонні теми](#сезонні-теми)
-- [Типи даних](#типи-даних): [LoginResponse](#loginresponse) · [UserInfo](#userinfo) · [Account](#account) · [AdditionalData](#additionaldata) · [FinanceInfo](#financeinfo) · [ScheduleDay](#scheduleday) · [Lesson](#lesson) · [LessonPeriod](#lessonperiod) · [Semester](#semester) · [PlanDiscipline](#plandiscipline) · [TeacherModel](#teachermodel) · [OverallPerformance](#overallperformance) · [OverallMark](#overallmark) · [Statistics](#statistics) · [SemesterStatistics](#semesterstatistics) · [SessionMark](#sessionmark) · [TeacherSearchResult](#teachersearchresult) · [SeasonalThemesResponse](#seasonalthemesresponse) · [SeasonalTheme](#seasonaltheme)
+- [Методи](#методи): [Вхід](#вхід) · [Профіль](#профіль) · [Фото профілю](#фото-профілю) · [Фінанси](#фінанси) · [Розклад студента](#розклад-студента) · [Розклад викладача](#розклад-викладача) · [Список семестрів](#список-семестрів) · [Індивідуальний план](#індивідуальний-план) · [Загальна успішність](#загальна-успішність) · [Сесія за семестр](#сесія-за-семестр) · [Атестація](#атестація) · [Пошук викладачів](#пошук-викладачів) · [Фото викладача](#фото-викладача) · [Сезонні теми](#сезонні-теми)
+- [Типи даних](#типи-даних): [LoginResponse](#loginresponse) · [UserInfo](#userinfo) · [Account](#account) · [AdditionalData](#additionaldata) · [FinanceInfo](#financeinfo) · [ScheduleDay](#scheduleday) · [Lesson](#lesson) · [LessonPeriod](#lessonperiod) · [Semester](#semester) · [PlanDiscipline](#plandiscipline) · [TeacherModel](#teachermodel) · [OverallPerformance](#overallperformance) · [OverallMark](#overallmark) · [Statistics](#statistics) · [SemesterStatistics](#semesterstatistics) · [SessionMark](#sessionmark) · [AttestationResponse](#attestationresponse) · [AttestationDiscipline](#attestationdiscipline) · [AttestationMark](#attestationmark) · [AttestationTeacher](#attestationteacher) · [Attestation](#attestation) · [TeacherSearchResult](#teachersearchresult) · [SeasonalThemesResponse](#seasonalthemesresponse) · [SeasonalTheme](#seasonaltheme)
 - [Коди](#коди) · [Нюанси](#нюанси) · [TODO](#todo)
 
 <br><br>
@@ -55,6 +55,7 @@
 | `POST` | [`/additional/plan/individual`](#індивідуальний-план) | Так | Індивідуальний навчальний план за семестр |
 | `POST` | [`/additional/exam/overall-performance`](#загальна-успішність) | Так | Усі оцінки та статистика |
 | `POST` | [`/additional/exam/session`](#сесія-за-семестр) | Так | Відомість за конкретний семестр |
+| `POST` | [`/additional/attestation/my-marks`](#атестація) | Так | Атестаційні оцінки за семестр |
 | `POST` | [`/other/search-teachers`](#пошук-викладачів) | Так | Пошук викладачів за ПІБ |
 | `GET` | [`/additional/teacher-photo/{teacherId}`](#фото-викладача) | Так | Фото викладача (`PNG`) |
 | `GET` | [`/additional/app/seasonal-themes`](#сезонні-теми) | Ні | Активна сезонна тема та її декорації |
@@ -594,6 +595,89 @@ POST /additional/exam/session
 
 <br>
 
+### Атестація
+
+```http
+POST /additional/attestation/my-marks
+```
+
+Повертає атестаційні оцінки студента за вказаний семестр. Без Bearer-токена повертає `401 Unauthorized`.
+
+| Параметр | Тип | Обов'язковий | Опис |
+| :--- | :--- | :---: | :--- |
+| `semester` | `Integer` | Так | ID семестру (`Semester.id` із [`GET /student/semester-list`](#список-семестрів)) |
+
+**Повертає:** [`AttestationResponse`](#attestationresponse)
+
+<details><summary>Приклад <code>200 OK</code></summary>
+
+```json
+{
+  "data": [
+    {
+      "discipline": "Основи програмування",
+      "type": 1,
+      "marks": [
+        {
+          "index": 1,
+          "mark": 3,
+          "teacher": {
+            "id": 86,
+            "lastName": "Петренко",
+            "firstName": "Петро",
+            "secondName": "Петрович"
+          },
+          "issetMarks": true
+        }
+      ]
+    },
+    {
+      "discipline": "Комп'ютерна логіка",
+      "type": 1,
+      "marks": [
+        {
+          "index": 1,
+          "mark": 4,
+          "teacher": {
+            "id": 80,
+            "lastName": "Сидоренко",
+            "firstName": "Іван",
+            "secondName": "Олексійович"
+          },
+          "issetMarks": true
+        }
+      ]
+    },
+    {
+      "discipline": "Вебтехнології",
+      "type": 1,
+      "marks": [
+        {
+          "index": 1,
+          "mark": null,
+          "teacher": {
+            "id": 11,
+            "lastName": "Петренко",
+            "firstName": "Ірина",
+            "secondName": "Петрівна"
+          },
+          "issetMarks": false
+        }
+      ]
+    }
+  ],
+  "attestations": [
+    {
+      "index": 1,
+      "name": "Міжсесійний контроль знань"
+    }
+  ]
+}
+```
+</details>
+
+<br>
+
 ### Пошук викладачів
 
 ```http
@@ -921,6 +1005,56 @@ GET /additional/app/seasonal-themes
 
 <br>
 
+### AttestationResponse
+
+| Поле | Тип | Опис |
+| :--- | :--- | :--- |
+| `data` | `Array of` [`AttestationDiscipline`](#attestationdiscipline) | Оцінки за дисциплінами |
+| `attestations` | `Array of` [`Attestation`](#attestation) | Типи атестацій (відповідність за `index`) |
+
+<br>
+
+### AttestationDiscipline
+
+| Поле | Тип | Опис |
+| :--- | :--- | :--- |
+| `discipline` | `String` | Назва дисципліни |
+| `type` | `Integer` | Код типу (у вибірці завжди `1`, призначення не підтверджено) |
+| `marks` | `Array of` [`AttestationMark`](#attestationmark) | Оцінки за атестаціями |
+
+<br>
+
+### AttestationMark
+
+| Поле | Тип | Опис |
+| :--- | :--- | :--- |
+| `index` | `Integer` | Номер атестації (`= Attestation.index`) |
+| `mark` | `Integer \| null` | Оцінка (5-бальна) або `null`, якщо не виставлена |
+| `teacher` | [`AttestationTeacher`](#attestationteacher) | Викладач |
+| `issetMarks` | `Boolean` | Чи виставлена оцінка (`false`, якщо `mark: null`) |
+
+<br>
+
+### AttestationTeacher
+
+| Поле | Тип | Опис |
+| :--- | :--- | :--- |
+| `id` | `Integer` | ID викладача |
+| `lastName` | `String` | Прізвище |
+| `firstName` | `String` | Ім'я |
+| `secondName` | `String` | По батькові |
+
+<br>
+
+### Attestation
+
+| Поле | Тип | Опис |
+| :--- | :--- | :--- |
+| `index` | `Integer` | Номер атестації (`1` у перевіреній вибірці) |
+| `name` | `String` | Назва атестації (напр., `"Міжсесійний контроль знань"`) |
+
+<br>
+
 ### TeacherSearchResult
 
 | Поле | Тип | Опис |
@@ -986,7 +1120,7 @@ GET /additional/app/seasonal-themes
 ## Нюанси
 
 - **`studentId`:** поле `additionalData.studentId` може бути `null`; у `/time-table/student` передається `accounts[].id`.
-- **Різне значення поля `semester`:** `/additional/exam/session` приймає `Semester.number` (наскрізний `1`–`8`), а `/additional/plan/individual` — пару `Semester.semester` (`0`/`1`) + `Semester.id` (`semesterId`) + `Semester.year`.
+- **Різне значення поля `semester`:** `/additional/exam/session` приймає `Semester.number` (наскрізний `1`–`8`), `/additional/attestation/my-marks` — `Semester.id`, а `/additional/plan/individual` — пару `Semester.semester` (`0`/`1`) + `Semester.id` (`semesterId`) + `Semester.year`.
 - **Єдиний ID викладача:** `LessonPeriod.teacherP1`, `SessionMark.teacherId`, `TeacherModel.id`, `TeacherSearchResult.id` і `{teacherId}` у `/additional/teacher-photo/{teacherId}` — той самий ідентифікатор.
 - **Опціональні поля в плані:** `teachers` і `teacher_models` можуть бути відсутні в елементах `PlanDiscipline` (наприклад, для вибіркових дисциплін без закріпленого викладача).
 - **Різне форматування `facultyName`:** `"ННІ ІТР"` у `/additional/user/info`, але `"ННІІТтР"` у `/additional/user/finance`.
