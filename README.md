@@ -21,8 +21,8 @@
 ## Зміст
 
 - [Загальне](#загальне)
-- [Методи](#методи): [Вхід](#вхід) · [Профіль](#профіль) · [Фото профілю](#фото-профілю) · [Фінанси](#фінанси) · [Розклад студента](#розклад-студента) · [Розклад викладача](#розклад-викладача) · [Список семестрів](#список-семестрів) · [Список груп](#список-груп) · [Індивідуальний план](#індивідуальний-план) · [Загальна успішність](#загальна-успішність) · [Сесія за семестр](#сесія-за-семестр) · [Атестація](#атестація) · [Пошук викладачів](#пошук-викладачів) · [Фото викладача](#фото-викладача) · [Сезонні теми](#сезонні-теми)
-- [Типи даних](#типи-даних): [LoginResponse](#loginresponse) · [UserInfo](#userinfo) · [Account](#account) · [AdditionalData](#additionaldata) · [FinanceInfo](#financeinfo) · [ScheduleDay](#scheduleday) · [Lesson](#lesson) · [LessonPeriod](#lessonperiod) · [Semester](#semester) · [Group](#group) · [PlanDiscipline](#plandiscipline) · [TeacherModel](#teachermodel) · [OverallPerformance](#overallperformance) · [OverallMark](#overallmark) · [Statistics](#statistics) · [SemesterStatistics](#semesterstatistics) · [SessionMark](#sessionmark) · [AttestationResponse](#attestationresponse) · [AttestationDiscipline](#attestationdiscipline) · [AttestationMark](#attestationmark) · [AttestationTeacher](#attestationteacher) · [Attestation](#attestation) · [TeacherSearchResult](#teachersearchresult) · [SeasonalThemesResponse](#seasonalthemesresponse) · [SeasonalTheme](#seasonaltheme)
+- [Методи](#методи): [Вхід](#вхід) · [Профіль](#профіль) · [Фото профілю](#фото-профілю) · [Фінанси](#фінанси) · [Розклад студента](#розклад-студента) · [Розклад викладача](#розклад-викладача) · [Список семестрів](#список-семестрів) · [Список груп](#список-груп) · [Список кабінетів](#список-кабінетів) · [Індивідуальний план](#індивідуальний-план) · [Загальна успішність](#загальна-успішність) · [Сесія за семестр](#сесія-за-семестр) · [Атестація](#атестація) · [Пошук викладачів](#пошук-викладачів) · [Фото викладача](#фото-викладача) · [Сезонні теми](#сезонні-теми)
+- [Типи даних](#типи-даних): [LoginResponse](#loginresponse) · [UserInfo](#userinfo) · [Account](#account) · [AdditionalData](#additionaldata) · [FinanceInfo](#financeinfo) · [ScheduleDay](#scheduleday) · [Lesson](#lesson) · [LessonPeriod](#lessonperiod) · [Semester](#semester) · [Group](#group) · [Classroom](#classroom) · [PlanDiscipline](#plandiscipline) · [TeacherModel](#teachermodel) · [OverallPerformance](#overallperformance) · [OverallMark](#overallmark) · [Statistics](#statistics) · [SemesterStatistics](#semesterstatistics) · [SessionMark](#sessionmark) · [AttestationResponse](#attestationresponse) · [AttestationDiscipline](#attestationdiscipline) · [AttestationMark](#attestationmark) · [AttestationTeacher](#attestationteacher) · [Attestation](#attestation) · [TeacherSearchResult](#teachersearchresult) · [SeasonalThemesResponse](#seasonalthemesresponse) · [SeasonalTheme](#seasonaltheme)
 - [Коди](#коди) · [Нюанси](#нюанси) · [TODO](#todo)
 
 <br><br>
@@ -33,7 +33,7 @@
 | :--- | :--- |
 | Base URL | `https://api.portal.nupp.edu.ua` |
 | Формат | JSON (`application/json; charset=UTF-8`), фото профілю та викладача — `image/png` |
-| Авторизація | `Authorization: Bearer <ACCESS_TOKEN>` (крім `/login`, `/additional/app/seasonal-themes`, `/time-table/teacher` і `/list/groups`) |
+| Авторизація | `Authorization: Bearer <ACCESS_TOKEN>` (крім `/login`, `/additional/app/seasonal-themes`, `/time-table/teacher`, `/list/groups` і `/list/classrooms`) |
 | Заголовки | `Accept-Language: uk`, `Content-Type: application/json`, `Accept-Encoding: gzip` |
 | User-Agent | `Dart/3.10 (dart:io)` – `Dart/3.12 (dart:io)` (залежно від версії додатка) |
 | Бекенд | `Apache/2.4.72 (Debian)`, `X-Powered-By: ASU MKR` (на частині маршрутів) |
@@ -53,6 +53,7 @@
 | `POST` | [`/time-table/teacher`](#розклад-викладача) | Ні | Розклад пар викладача за період |
 | `GET` | [`/student/semester-list`](#список-семестрів) | Так | Список семестрів |
 | `POST` | [`/list/groups`](#список-груп) | Ні | Список груп факультету |
+| `POST` | [`/list/classrooms`](#список-кабінетів) | Ні | Список усіх кабінетів |
 | `POST` | [`/additional/plan/individual`](#індивідуальний-план) | Так | Індивідуальний навчальний план за семестр |
 | `POST` | [`/additional/exam/overall-performance`](#загальна-успішність) | Так | Усі оцінки та статистика |
 | `POST` | [`/additional/exam/session`](#сесія-за-семестр) | Так | Відомість за конкретний семестр |
@@ -482,6 +483,54 @@ POST /list/groups
     "course": 1,
     "priority": 0,
     "educationForm": 2
+  }
+]
+```
+</details>
+
+<br>
+
+### Список кабінетів
+
+```http
+POST /list/classrooms
+```
+
+Повертає список усіх кабінетів (аудиторій, лабораторій, онлайн-майданчиків тощо). Авторизація не потрібна; тіло запиту не обов'язкове (можна надіслати порожній `POST`).
+
+**Повертає:** `Array of` [`Classroom`](#classroom)
+
+<details><summary>Приклад <code>200 OK</code></summary>
+
+```json
+[
+  {
+    "id": 7001,
+    "name": "Ауд. 101",
+    "countPlace": 30,
+    "type": 0,
+    "note": "Лекційна"
+  },
+  {
+    "id": 7002,
+    "name": "Ауд. 202",
+    "countPlace": 24,
+    "type": 0,
+    "note": "Лабораторія"
+  },
+  {
+    "id": 7003,
+    "name": "Ауд. 305",
+    "countPlace": 16,
+    "type": 0,
+    "note": "Практична"
+  },
+  {
+    "id": 7004,
+    "name": "Дистанційно",
+    "countPlace": 999,
+    "type": 1,
+    "note": "Онлайн"
   }
 ]
 ```
@@ -970,6 +1019,18 @@ GET /additional/app/seasonal-themes
 | `course` | `Integer` | Курс (`1`–`4`) |
 | `priority` | `Integer` | Пріоритет (у вибірці завжди `0`) |
 | `educationForm` | `Integer` | Код форми навчання (`0` — денна; у вибірці також `1` і `2`) |
+
+<br>
+
+### Classroom
+
+| Поле | Тип | Опис |
+| :--- | :--- | :--- |
+| `id` | `Integer` | ID кабінету |
+| `name` | `String` | Назва кабінету |
+| `countPlace` | `Integer` | Кількість місць (трапляються `0` і `999`, напр. для онлайн-майданчиків) |
+| `type` | `Integer` | Код типу (у вибірці `0` і `1`; призначення не підтверджено) |
+| `note` | `String` | Примітка / призначення (напр., `"Лекційна"`, `"Лабораторія"`, `"Онлайн"`) або порожній рядок |
 
 <br>
 
