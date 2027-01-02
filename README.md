@@ -21,7 +21,7 @@
 ## Зміст
 
 - [Загальне](#загальне)
-- [Методи](#методи): [Вхід](#вхід) · [Профіль](#профіль) · [Фото профілю](#фото-профілю) · [Фінанси](#фінанси) · [Розклад студента](#розклад-студента) · [Розклад викладача](#розклад-викладача) · [Список семестрів](#список-семестрів) · [Список груп](#список-груп) · [Список кабінетів](#список-кабінетів) · [Індивідуальний план](#індивідуальний-план) · [Загальна успішність](#загальна-успішність) · [Сесія за семестр](#сесія-за-семестр) · [Атестація](#атестація) · [Пошук викладачів](#пошук-викладачів) · [Фото викладача](#фото-викладача) · [Сезонні теми](#сезонні-теми)
+- [Методи](#методи): [Вхід](#вхід) · [Профіль](#профіль) · [Фото профілю](#фото-профілю) · [Фінанси](#фінанси) · [Розклад студента](#розклад-студента) · [Розклад викладача](#розклад-викладача) · [Розклад кабінету](#розклад-кабінету) · [Список семестрів](#список-семестрів) · [Список груп](#список-груп) · [Список кабінетів](#список-кабінетів) · [Індивідуальний план](#індивідуальний-план) · [Загальна успішність](#загальна-успішність) · [Сесія за семестр](#сесія-за-семестр) · [Атестація](#атестація) · [Пошук викладачів](#пошук-викладачів) · [Фото викладача](#фото-викладача) · [Сезонні теми](#сезонні-теми)
 - [Типи даних](#типи-даних): [LoginResponse](#loginresponse) · [UserInfo](#userinfo) · [Account](#account) · [AdditionalData](#additionaldata) · [FinanceInfo](#financeinfo) · [ScheduleDay](#scheduleday) · [Lesson](#lesson) · [LessonPeriod](#lessonperiod) · [Semester](#semester) · [Group](#group) · [Classroom](#classroom) · [PlanDiscipline](#plandiscipline) · [TeacherModel](#teachermodel) · [OverallPerformance](#overallperformance) · [OverallMark](#overallmark) · [Statistics](#statistics) · [SemesterStatistics](#semesterstatistics) · [SessionMark](#sessionmark) · [AttestationResponse](#attestationresponse) · [AttestationDiscipline](#attestationdiscipline) · [AttestationMark](#attestationmark) · [AttestationTeacher](#attestationteacher) · [Attestation](#attestation) · [TeacherSearchResult](#teachersearchresult) · [SeasonalThemesResponse](#seasonalthemesresponse) · [SeasonalTheme](#seasonaltheme)
 - [Коди](#коди) · [Нюанси](#нюанси) · [TODO](#todo)
 
@@ -33,7 +33,7 @@
 | :--- | :--- |
 | Base URL | `https://api.portal.nupp.edu.ua` |
 | Формат | JSON (`application/json; charset=UTF-8`), фото профілю та викладача — `image/png` |
-| Авторизація | `Authorization: Bearer <ACCESS_TOKEN>` (крім `/login`, `/additional/app/seasonal-themes`, `/time-table/teacher`, `/list/groups` і `/list/classrooms`) |
+| Авторизація | `Authorization: Bearer <ACCESS_TOKEN>` (крім `/login`, `/additional/app/seasonal-themes`, `/time-table/teacher`, `/time-table/classroom`, `/list/groups` і `/list/classrooms`) |
 | Заголовки | `Accept-Language: uk`, `Content-Type: application/json`, `Accept-Encoding: gzip` |
 | User-Agent | `Dart/3.10 (dart:io)` – `Dart/3.12 (dart:io)` (залежно від версії додатка) |
 | Бекенд | `Apache/2.4.72 (Debian)`, `X-Powered-By: ASU MKR` (на частині маршрутів) |
@@ -51,6 +51,7 @@
 | `GET` | [`/additional/user/finance`](#фінанси) | Так | Контракт, вартість семестру, борг і остання оплата |
 | `POST` | [`/time-table/student`](#розклад-студента) | Так | Розклад пар за період |
 | `POST` | [`/time-table/teacher`](#розклад-викладача) | Ні | Розклад пар викладача за період |
+| `POST` | [`/time-table/classroom`](#розклад-кабінету) | Ні | Розклад пар кабінету за період |
 | `GET` | [`/student/semester-list`](#список-семестрів) | Так | Список семестрів |
 | `POST` | [`/list/groups`](#список-груп) | Ні | Список груп факультету |
 | `POST` | [`/list/classrooms`](#список-кабінетів) | Ні | Список усіх кабінетів |
@@ -400,6 +401,99 @@ POST /time-table/teacher
             "chairName": "Кафедра інформатики",
             "extraText": false,
             "lessonYear": 2025,
+            "semester": 0,
+            "notice": "",
+            "info": ""
+          }
+        ]
+      }
+    ]
+  }
+]
+```
+</details>
+
+<br>
+
+### Розклад кабінету
+
+```http
+POST /time-table/classroom
+```
+
+Повертає розклад занять у вказаному кабінеті за вказаний діапазон дат. Формат відповіді ідентичний [`POST /time-table/student`](#розклад-студента). Авторизація не потрібна.
+
+| Параметр | Тип | Обов'язковий | Опис |
+| :--- | :--- | :---: | :--- |
+| `dateStart` | `String` | Так | Початок періоду (`YYYY-MM-DD`) |
+| `dateEnd` | `String` | Так | Кінець періоду (`YYYY-MM-DD`) |
+| `classroomId` | `Integer` | Так | ID кабінету (`Classroom.id` із [`POST /list/classrooms`](#список-кабінетів)) |
+
+**Повертає:** `Array of` [`ScheduleDay`](#scheduleday)
+
+<details><summary>Приклад <code>200 OK</code></summary>
+
+```json
+[
+  {
+    "date": "2026-11-20",
+    "lessons": [
+      {
+        "number": 1,
+        "periods": [
+          {
+            "r1": 350001,
+            "rz14": 510,
+            "rz15": 590,
+            "disciplineId": 225,
+            "educationDisciplineId": 70001,
+            "disciplineFullName": "Основи програмування",
+            "disciplineShortName": "ОП",
+            "classroom": "Ауд. 101",
+            "timeStart": "08:30",
+            "timeEnd": "09:50",
+            "teachersName": "Петренко П.П.",
+            "teachersNameFull": "Петренко Петро Петрович",
+            "teacherP1": 86,
+            "type": 1,
+            "typeStr": "Лк",
+            "dateUpdated": "2026-11-16 16:11:53",
+            "nonstandardTime": false,
+            "groups": "101-КІ",
+            "chairName": "Кафедра інформатики",
+            "extraText": false,
+            "lessonYear": 2026,
+            "semester": 0,
+            "notice": "",
+            "info": ""
+          }
+        ]
+      },
+      {
+        "number": 2,
+        "periods": [
+          {
+            "r1": 350002,
+            "rz14": 600,
+            "rz15": 680,
+            "disciplineId": 225,
+            "educationDisciplineId": 70001,
+            "disciplineFullName": "Основи програмування",
+            "disciplineShortName": "ОП",
+            "classroom": "Ауд. 101",
+            "timeStart": "10:00",
+            "timeEnd": "11:20",
+            "teachersName": "Петренко П.П.",
+            "teachersNameFull": "Петренко Петро Петрович",
+            "teacherP1": 86,
+            "type": 2,
+            "typeStr": "Пз",
+            "dateUpdated": "2026-11-16 16:12:07",
+            "nonstandardTime": false,
+            "groups": "101-КІ",
+            "chairName": "Кафедра інформатики",
+            "extraText": false,
+            "lessonYear": 2026,
             "semester": 0,
             "notice": "",
             "info": ""
