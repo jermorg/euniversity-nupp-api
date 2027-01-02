@@ -4,7 +4,7 @@
   <p>
     <img src="https://img.shields.io/badge/STATUS-UNOFFICIAL-orange?style=for-the-badge" alt="Unofficial">
     <img src="https://img.shields.io/badge/API-portal.nupp.edu.ua-0057b7?style=for-the-badge" alt="Base URL">
-    <img src="https://img.shields.io/badge/VERIFIED-2026--12--29-ffd700?style=for-the-badge" alt="Verified">
+    <img src="https://img.shields.io/badge/VERIFIED-2027--01--02-ffd700?style=for-the-badge" alt="Verified">
   </p>
 
   <p>
@@ -21,8 +21,8 @@
 ## Зміст
 
 - [Загальне](#загальне)
-- [Методи](#методи): [Вхід](#вхід) · [Профіль](#профіль) · [Фото профілю](#фото-профілю) · [Фінанси](#фінанси) · [Розклад студента](#розклад-студента) · [Розклад викладача](#розклад-викладача) · [Список семестрів](#список-семестрів) · [Індивідуальний план](#індивідуальний-план) · [Загальна успішність](#загальна-успішність) · [Сесія за семестр](#сесія-за-семестр) · [Атестація](#атестація) · [Пошук викладачів](#пошук-викладачів) · [Фото викладача](#фото-викладача) · [Сезонні теми](#сезонні-теми)
-- [Типи даних](#типи-даних): [LoginResponse](#loginresponse) · [UserInfo](#userinfo) · [Account](#account) · [AdditionalData](#additionaldata) · [FinanceInfo](#financeinfo) · [ScheduleDay](#scheduleday) · [Lesson](#lesson) · [LessonPeriod](#lessonperiod) · [Semester](#semester) · [PlanDiscipline](#plandiscipline) · [TeacherModel](#teachermodel) · [OverallPerformance](#overallperformance) · [OverallMark](#overallmark) · [Statistics](#statistics) · [SemesterStatistics](#semesterstatistics) · [SessionMark](#sessionmark) · [AttestationResponse](#attestationresponse) · [AttestationDiscipline](#attestationdiscipline) · [AttestationMark](#attestationmark) · [AttestationTeacher](#attestationteacher) · [Attestation](#attestation) · [TeacherSearchResult](#teachersearchresult) · [SeasonalThemesResponse](#seasonalthemesresponse) · [SeasonalTheme](#seasonaltheme)
+- [Методи](#методи): [Вхід](#вхід) · [Профіль](#профіль) · [Фото профілю](#фото-профілю) · [Фінанси](#фінанси) · [Розклад студента](#розклад-студента) · [Розклад викладача](#розклад-викладача) · [Список семестрів](#список-семестрів) · [Список груп](#список-груп) · [Індивідуальний план](#індивідуальний-план) · [Загальна успішність](#загальна-успішність) · [Сесія за семестр](#сесія-за-семестр) · [Атестація](#атестація) · [Пошук викладачів](#пошук-викладачів) · [Фото викладача](#фото-викладача) · [Сезонні теми](#сезонні-теми)
+- [Типи даних](#типи-даних): [LoginResponse](#loginresponse) · [UserInfo](#userinfo) · [Account](#account) · [AdditionalData](#additionaldata) · [FinanceInfo](#financeinfo) · [ScheduleDay](#scheduleday) · [Lesson](#lesson) · [LessonPeriod](#lessonperiod) · [Semester](#semester) · [Group](#group) · [PlanDiscipline](#plandiscipline) · [TeacherModel](#teachermodel) · [OverallPerformance](#overallperformance) · [OverallMark](#overallmark) · [Statistics](#statistics) · [SemesterStatistics](#semesterstatistics) · [SessionMark](#sessionmark) · [AttestationResponse](#attestationresponse) · [AttestationDiscipline](#attestationdiscipline) · [AttestationMark](#attestationmark) · [AttestationTeacher](#attestationteacher) · [Attestation](#attestation) · [TeacherSearchResult](#teachersearchresult) · [SeasonalThemesResponse](#seasonalthemesresponse) · [SeasonalTheme](#seasonaltheme)
 - [Коди](#коди) · [Нюанси](#нюанси) · [TODO](#todo)
 
 <br><br>
@@ -33,7 +33,7 @@
 | :--- | :--- |
 | Base URL | `https://api.portal.nupp.edu.ua` |
 | Формат | JSON (`application/json; charset=UTF-8`), фото профілю та викладача — `image/png` |
-| Авторизація | `Authorization: Bearer <ACCESS_TOKEN>` (крім `/login`, `/additional/app/seasonal-themes` і `/time-table/teacher`) |
+| Авторизація | `Authorization: Bearer <ACCESS_TOKEN>` (крім `/login`, `/additional/app/seasonal-themes`, `/time-table/teacher` і `/list/groups`) |
 | Заголовки | `Accept-Language: uk`, `Content-Type: application/json`, `Accept-Encoding: gzip` |
 | User-Agent | `Dart/3.10 (dart:io)` – `Dart/3.12 (dart:io)` (залежно від версії додатка) |
 | Бекенд | `Apache/2.4.72 (Debian)`, `X-Powered-By: ASU MKR` (на частині маршрутів) |
@@ -52,6 +52,7 @@
 | `POST` | [`/time-table/student`](#розклад-студента) | Так | Розклад пар за період |
 | `POST` | [`/time-table/teacher`](#розклад-викладача) | Ні | Розклад пар викладача за період |
 | `GET` | [`/student/semester-list`](#список-семестрів) | Так | Список семестрів |
+| `POST` | [`/list/groups`](#список-груп) | Ні | Список груп факультету |
 | `POST` | [`/additional/plan/individual`](#індивідуальний-план) | Так | Індивідуальний навчальний план за семестр |
 | `POST` | [`/additional/exam/overall-performance`](#загальна-успішність) | Так | Усі оцінки та статистика |
 | `POST` | [`/additional/exam/session`](#сесія-за-семестр) | Так | Відомість за конкретний семестр |
@@ -430,6 +431,58 @@ GET /student/semester-list
   { "id": 6311, "year": 2026, "semester": 0, "course": 2, "number": 3 },
   { "id": 6310, "year": 2025, "semester": 1, "course": 1, "number": 2 },
   { "id": 6309, "year": 2025, "semester": 0, "course": 1, "number": 1 }
+]
+```
+</details>
+
+<br>
+
+### Список груп
+
+```http
+POST /list/groups
+```
+
+Повертає список груп вказаного факультету / інституту. Авторизація не потрібна.
+
+| Параметр | Тип | Обов'язковий | Опис |
+| :--- | :--- | :---: | :--- |
+| `facultyId` | `Integer` | Так | ID факультету / інституту (`AdditionalData.facultyId` із [`GET /additional/user/info`](#профіль)) |
+
+**Повертає:** `Array of` [`Group`](#group)
+
+<details><summary>Приклад <code>200 OK</code></summary>
+
+```json
+[
+  {
+    "id": 5001,
+    "name": "101-КІ",
+    "course": 1,
+    "priority": 0,
+    "educationForm": 0
+  },
+  {
+    "id": 5002,
+    "name": "102-КІ",
+    "course": 1,
+    "priority": 0,
+    "educationForm": 0
+  },
+  {
+    "id": 5003,
+    "name": "201-ПМ",
+    "course": 2,
+    "priority": 0,
+    "educationForm": 0
+  },
+  {
+    "id": 5004,
+    "name": "д1-КІ",
+    "course": 1,
+    "priority": 0,
+    "educationForm": 2
+  }
 ]
 ```
 </details>
@@ -905,6 +958,18 @@ GET /additional/app/seasonal-themes
 | `semester` | `Integer` | Півріччя (`0` — осінь, `1` — весна) |
 | `course` | `Integer` | Курс (`1`–`4`) |
 | `number` | `Integer` | Наскрізний номер (передається як `semester` у `/additional/exam/session`) |
+
+<br>
+
+### Group
+
+| Поле | Тип | Опис |
+| :--- | :--- | :--- |
+| `id` | `Integer` | ID групи |
+| `name` | `String` | Назва групи |
+| `course` | `Integer` | Курс (`1`–`4`) |
+| `priority` | `Integer` | Пріоритет (у вибірці завжди `0`) |
+| `educationForm` | `Integer` | Код форми навчання (`0` — денна; у вибірці також `1` і `2`) |
 
 <br>
 
