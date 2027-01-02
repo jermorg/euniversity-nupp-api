@@ -21,8 +21,8 @@
 ## Зміст
 
 - [Загальне](#загальне)
-- [Методи](#методи): [Вхід](#вхід) · [Профіль](#профіль) · [Фото профілю](#фото-профілю) · [Фінанси](#фінанси) · [Розклад студента](#розклад-студента) · [Розклад викладача](#розклад-викладача) · [Розклад кабінету](#розклад-кабінету) · [Список семестрів](#список-семестрів) · [Список груп](#список-груп) · [Список кабінетів](#список-кабінетів) · [Індивідуальний план](#індивідуальний-план) · [Загальна успішність](#загальна-успішність) · [Сесія за семестр](#сесія-за-семестр) · [Атестація](#атестація) · [Пошук викладачів](#пошук-викладачів) · [Фото викладача](#фото-викладача) · [Сезонні теми](#сезонні-теми)
-- [Типи даних](#типи-даних): [LoginResponse](#loginresponse) · [UserInfo](#userinfo) · [Account](#account) · [AdditionalData](#additionaldata) · [FinanceInfo](#financeinfo) · [ScheduleDay](#scheduleday) · [Lesson](#lesson) · [LessonPeriod](#lessonperiod) · [Semester](#semester) · [Group](#group) · [Classroom](#classroom) · [PlanDiscipline](#plandiscipline) · [TeacherModel](#teachermodel) · [OverallPerformance](#overallperformance) · [OverallMark](#overallmark) · [Statistics](#statistics) · [SemesterStatistics](#semesterstatistics) · [SessionMark](#sessionmark) · [AttestationResponse](#attestationresponse) · [AttestationDiscipline](#attestationdiscipline) · [AttestationMark](#attestationmark) · [AttestationTeacher](#attestationteacher) · [Attestation](#attestation) · [TeacherSearchResult](#teachersearchresult) · [SeasonalThemesResponse](#seasonalthemesresponse) · [SeasonalTheme](#seasonaltheme)
+- [Методи](#методи): [Вхід](#вхід) · [Профіль](#профіль) · [Фото профілю](#фото-профілю) · [Фінанси](#фінанси) · [Розклад студента](#розклад-студента) · [Розклад викладача](#розклад-викладача) · [Розклад кабінету](#розклад-кабінету) · [Список семестрів](#список-семестрів) · [Список груп](#список-груп) · [Студенти групи](#студенти-групи) · [Список кабінетів](#список-кабінетів) · [Індивідуальний план](#індивідуальний-план) · [Загальна успішність](#загальна-успішність) · [Сесія за семестр](#сесія-за-семестр) · [Атестація](#атестація) · [Пошук викладачів](#пошук-викладачів) · [Фото викладача](#фото-викладача) · [Сезонні теми](#сезонні-теми)
+- [Типи даних](#типи-даних): [LoginResponse](#loginresponse) · [UserInfo](#userinfo) · [Account](#account) · [AdditionalData](#additionaldata) · [FinanceInfo](#financeinfo) · [ScheduleDay](#scheduleday) · [Lesson](#lesson) · [LessonPeriod](#lessonperiod) · [Semester](#semester) · [Group](#group) · [GroupStudent](#groupstudent) · [Classroom](#classroom) · [PlanDiscipline](#plandiscipline) · [TeacherModel](#teachermodel) · [OverallPerformance](#overallperformance) · [OverallMark](#overallmark) · [Statistics](#statistics) · [SemesterStatistics](#semesterstatistics) · [SessionMark](#sessionmark) · [AttestationResponse](#attestationresponse) · [AttestationDiscipline](#attestationdiscipline) · [AttestationMark](#attestationmark) · [AttestationTeacher](#attestationteacher) · [Attestation](#attestation) · [TeacherSearchResult](#teachersearchresult) · [SeasonalThemesResponse](#seasonalthemesresponse) · [SeasonalTheme](#seasonaltheme)
 - [Коди](#коди) · [Нюанси](#нюанси) · [TODO](#todo)
 
 <br><br>
@@ -33,7 +33,7 @@
 | :--- | :--- |
 | Base URL | `https://api.portal.nupp.edu.ua` |
 | Формат | JSON (`application/json; charset=UTF-8`), фото профілю та викладача — `image/png` |
-| Авторизація | `Authorization: Bearer <ACCESS_TOKEN>` (крім `/login`, `/additional/app/seasonal-themes`, `/time-table/teacher`, `/time-table/classroom`, `/list/groups` і `/list/classrooms`) |
+| Авторизація | `Authorization: Bearer <ACCESS_TOKEN>` (крім `/login`, `/additional/app/seasonal-themes`, `/time-table/teacher`, `/time-table/classroom`, `/list/groups`, `/list/students-by-group` і `/list/classrooms`) |
 | Заголовки | `Accept-Language: uk`, `Content-Type: application/json`, `Accept-Encoding: gzip` |
 | User-Agent | `Dart/3.10 (dart:io)` – `Dart/3.12 (dart:io)` (залежно від версії додатка) |
 | Бекенд | `Apache/2.4.72 (Debian)`, `X-Powered-By: ASU MKR` (на частині маршрутів) |
@@ -54,6 +54,7 @@
 | `POST` | [`/time-table/classroom`](#розклад-кабінету) | Ні | Розклад пар кабінету за період |
 | `GET` | [`/student/semester-list`](#список-семестрів) | Так | Список семестрів |
 | `POST` | [`/list/groups`](#список-груп) | Ні | Список груп факультету |
+| `POST` | [`/list/students-by-group`](#студенти-групи) | Ні | Список студентів групи |
 | `POST` | [`/list/classrooms`](#список-кабінетів) | Ні | Список усіх кабінетів |
 | `POST` | [`/additional/plan/individual`](#індивідуальний-план) | Так | Індивідуальний навчальний план за семестр |
 | `POST` | [`/additional/exam/overall-performance`](#загальна-успішність) | Так | Усі оцінки та статистика |
@@ -577,6 +578,48 @@ POST /list/groups
     "course": 1,
     "priority": 0,
     "educationForm": 2
+  }
+]
+```
+</details>
+
+<br>
+
+### Студенти групи
+
+```http
+POST /list/students-by-group
+```
+
+Повертає список студентів вказаної групи. Авторизація не потрібна.
+
+| Параметр | Тип | Обов'язковий | Опис |
+| :--- | :--- | :---: | :--- |
+| `groupId` | `Integer` | Так | ID групи (`Group.id` із [`POST /list/groups`](#список-груп)) |
+
+**Повертає:** `Array of` [`GroupStudent`](#groupstudent)
+
+<details><summary>Приклад <code>200 OK</code></summary>
+
+```json
+[
+  {
+    "id": 90001,
+    "firstName": "Іван",
+    "secondName": "Іванович",
+    "lastName": "Іваненко"
+  },
+  {
+    "id": 90002,
+    "firstName": "Петро",
+    "secondName": "Петрович",
+    "lastName": "Петренко"
+  },
+  {
+    "id": 90003,
+    "firstName": "Олена",
+    "secondName": "",
+    "lastName": "Сидоренко"
   }
 ]
 ```
@@ -1113,6 +1156,17 @@ GET /additional/app/seasonal-themes
 | `course` | `Integer` | Курс (`1`–`4`) |
 | `priority` | `Integer` | Пріоритет (у вибірці завжди `0`) |
 | `educationForm` | `Integer` | Код форми навчання (`0` — денна; у вибірці також `1` і `2`) |
+
+<br>
+
+### GroupStudent
+
+| Поле | Тип | Опис |
+| :--- | :--- | :--- |
+| `id` | `Integer` | ID студента |
+| `firstName` | `String` | Ім'я |
+| `secondName` | `String` | По батькові (може бути порожнім) |
+| `lastName` | `String` | Прізвище |
 
 <br>
 
